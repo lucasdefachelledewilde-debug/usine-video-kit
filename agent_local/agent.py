@@ -8,6 +8,7 @@ ETAT = BASE / "traites.json"
 LOG = BASE / "agent.log"
 PY = r"C:\IA_SOCIAL\venv-usine\Scripts\python.exe"
 CONFIG_USINE = r"C:\IA_SOCIAL\usine-video-kit\config\config.json"
+RACINE = pathlib.Path(CONFIG_USINE).parent
 
 sys.path.insert(0, str(BASE))
 
@@ -64,17 +65,17 @@ def executer(cmd):
     try:
         if nom == "etat":
             p = subprocess.run([PY, "-m", "usine", "--config", CONFIG_USINE, "etat"],
-                               capture_output=True, text=True, timeout=600)
+                               capture_output=True, text=True, timeout=600, cwd=str(RACINE))
             return p.returncode == 0, (p.stdout or "") + (p.stderr or "")
         if nom == "publication-etat":
             p = subprocess.run([PY, "-m", "usine", "--config", CONFIG_USINE, "publication-etat"],
-                               capture_output=True, text=True, timeout=600)
+                               capture_output=True, text=True, timeout=600, cwd=str(RACINE))
             return p.returncode == 0, (p.stdout or "") + (p.stderr or "")
         if nom == "produire":
             compte = args[0] if args else "FeruHistoire"
             p = subprocess.run([PY, "-m", "usine", "--config", CONFIG_USINE, "produire",
                                 "--compte", compte],
-                               capture_output=True, text=True, timeout=5400)
+                               capture_output=True, text=True, timeout=5400, cwd=str(RACINE))
             return p.returncode == 0, (p.stdout or "") + (p.stderr or "")
         if nom == "mode":
             import priorite

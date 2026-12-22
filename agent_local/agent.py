@@ -9,7 +9,7 @@ LOG = BASE / "agent.log"
 PY = r"C:\IA_SOCIAL\venv-usine\Scripts\python.exe"
 CONFIG_USINE = r"C:\IA_SOCIAL\usine-video-kit\config\config.json"
 RACINE = pathlib.Path(CONFIG_USINE).parent.parent
-VERSION = "agent-3"
+VERSION = "agent-4"
 
 ENV_USINE = dict(os.environ)
 ENV_USINE["PYTHONPATH"] = str(RACINE) + os.pathsep + ENV_USINE.get("PYTHONPATH", "")
@@ -98,6 +98,10 @@ def executer(cmd):
             import priorite
             o, t = priorite.appliquer()
             return True, "occupe=%s ; %s ; gpu=%s%%" % (o, t, priorite.gpu_charge())
+        if nom == "cli":
+            p = subprocess.run([PY, "-m", "usine", "--config", CONFIG_USINE] + [str(a) for a in args],
+                               capture_output=True, text=True, timeout=1800, cwd=str(RACINE), env=ENV_USINE)
+            return p.returncode == 0, (p.stdout or "") + (p.stderr or "")
         if nom == "ping":
             import priorite
             return True, VERSION + " pong ; gpu=%s%% ; usine=%s ; jeu=%s" % (

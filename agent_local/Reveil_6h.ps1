@@ -15,8 +15,6 @@ foreach ($nom in @("UsineVideoLocale","UsineAgentDistant")) {
   $t = Get-ScheduledTask -TaskName $nom -ErrorAction SilentlyContinue
   if ($t) {
     $t.Settings.WakeToRun = $true
-    $t.Settings.AllowStartIfOnBatteries = $true
-    $t.Settings.DontStopIfGoingOnBatteries = $true
     Set-ScheduledTask -TaskName $nom -Settings $t.Settings | Out-Null
     Write-Host ("  " + $nom + " : reveil autorise")
   } else { Write-Host ("  " + $nom + " : absente") }

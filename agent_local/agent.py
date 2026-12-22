@@ -9,6 +9,7 @@ LOG = BASE / "agent.log"
 PY = r"C:\IA_SOCIAL\venv-usine\Scripts\python.exe"
 CONFIG_USINE = r"C:\IA_SOCIAL\usine-video-kit\config\config.json"
 RACINE = pathlib.Path(CONFIG_USINE).parent
+VERSION = "agent-2"
 
 sys.path.insert(0, str(BASE))
 
@@ -96,7 +97,7 @@ def executer(cmd):
             return True, "occupe=%s ; %s ; gpu=%s%%" % (o, t, priorite.gpu_charge())
         if nom == "ping":
             import priorite
-            return True, "pong ; gpu=%s%% ; usine=%s ; jeu=%s" % (
+            return True, VERSION + " pong ; gpu=%s%% ; usine=%s ; jeu=%s" % (
                 priorite.gpu_charge(), priorite.etat_usine(), priorite.jeu_actif())
         return False, "commande inconnue : " + nom
     except Exception as e:

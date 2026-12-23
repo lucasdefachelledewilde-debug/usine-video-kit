@@ -4,7 +4,7 @@ import json, os, subprocess, time, pathlib
 
 BASE = pathlib.Path(r"C:\IA_SOCIAL\agent")
 MODE = BASE / "mode.json"
-JEUX = {"deltaforceclient.exe", "deltaforce.exe", "cod.exe", "modernwarfare.exe", "mw4.exe", "battlefield2042.exe", "bf1.exe", "bfv.exe", "valorant.exe", "valorant-win64-shipping.exe", "fortniteclient-win64-shipping.exe", "cs2.exe", "gta5.exe", "gtavlauncher.exe", "gta6.exe", "r5apex.exe", "steam.exe"}
+JEUX = {"deltaforceclient.exe", "deltaforce.exe", "cod.exe", "modernwarfare.exe", "mw4.exe", "battlefield2042.exe", "bf1.exe", "bfv.exe", "valorant.exe", "valorant-win64-shipping.exe", "fortniteclient-win64-shipping.exe", "cs2.exe", "gta5.exe", "gtavlauncher.exe", "gta6.exe", "r5apex.exe"}
 
 def lire_mode():
     try:

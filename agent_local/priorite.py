@@ -4,8 +4,7 @@ import json, os, subprocess, time, pathlib
 
 BASE = pathlib.Path(r"C:\IA_SOCIAL\agent")
 MODE = BASE / "mode.json"
-JEUX = ["deltaforce", "delta force", "deltaforceclient", "cod", "modernwarfare",
-        "battlefield", "valorant", "fortnite", "cs2", "gta", "steam.exe", "r5apex"]
+JEUX = {"deltaforceclient.exe", "deltaforce.exe", "cod.exe", "modernwarfare.exe", "mw4.exe", "battlefield2042.exe", "bf1.exe", "bfv.exe", "valorant.exe", "valorant-win64-shipping.exe", "fortniteclient-win64-shipping.exe", "cs2.exe", "gta5.exe", "gtavlauncher.exe", "gta6.exe", "r5apex.exe", "steam.exe"}
 
 def lire_mode():
     try:
@@ -32,19 +31,22 @@ def gpu_charge():
 def jeu_actif():
     try:
         out = subprocess.run(["tasklist", "/FO", "CSV", "/NH"],
-                             capture_output=True, text=True, timeout=15).stdout.lower()
-        return any(n in out for n in JEUX)
+                             capture_output=True, text=True, timeout=15).stdout
+        noms = {ligne.split(",")[0].strip('"').strip().lower() for ligne in out.splitlines() if ligne.strip()}
+        return bool(noms & JEUX)
     except Exception:
         return False
 
 def occupe():
-    """Vrai si la machine doit etre laissee tranquille."""
+    """Vrai seulement sur demande explicite ou jeu reellement lance.
+
+    La charge GPU seule ne doit jamais mettre l'usine en pause : ComfyUI
+    utilise le GPU pour produire les images de l'usine elle-meme.
+    """
     m = lire_mode()
     if m in ("jeu", "montage"):
         return True
-    if jeu_actif():
-        return True
-    return gpu_charge() >= 60
+    return jeu_actif()
 
 def arreter_usine():
     subprocess.run(["powershell", "-NoProfile", "-Command",

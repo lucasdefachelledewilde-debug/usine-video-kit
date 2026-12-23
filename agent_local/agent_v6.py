@@ -2,6 +2,12 @@
 """Agent global local v6: ordres GitHub, PowerShell, taches longues, surveillance."""
 import base64, json, os, pathlib, shutil, subprocess, sys, time, urllib.request, urllib.error, uuid
 
+import ctypes
+_VERROU_AGENT = ctypes.windll.kernel32.CreateMutexW(None, False, "UsineAgentGlobalV6")
+if ctypes.windll.kernel32.GetLastError() == 183:
+    print("agent-6 deja actif")
+    sys.exit(0)
+
 BASE = pathlib.Path(r"C:\IA_SOCIAL\agent")
 CONF = BASE / "config.json"
 ETAT = BASE / "traites.json"

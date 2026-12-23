@@ -27,8 +27,16 @@ if ((Test-Path -LiteralPath $logcf) -and (Get-Process cloudflared -ErrorAction S
         try {
             $c0 = Get-Content -LiteralPath $cfg -Raw | ConvertFrom-Json
             if ([string]$c0.comptes.FeruHistoire.instagram_url_publique -like ($u0 + "*")) {
-                Write-Host ("Tunnel deja actif : " + $u0)
-                exit 0
+                $joignable = $false
+                try {
+                    $test = Invoke-WebRequest -UseBasicParsing -Uri ($u0 + "/FeruHistoire/") -TimeoutSec 20
+                    if ($test.StatusCode -eq 200) { $joignable = $true }
+                } catch { }
+                if ($joignable) {
+                    Write-Host ("Tunnel deja actif et joignable : " + $u0)
+                    exit 0
+                }
+                Write-Host ("Tunnel local present mais adresse publique injoignable (" + $u0 + "), relance...")
             }
         } catch { }
     }

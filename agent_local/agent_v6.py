@@ -17,7 +17,7 @@ JOBS = BASE / "jobs"
 PY = r"C:\IA_SOCIAL\venv-usine\Scripts\python.exe"
 CONFIG_USINE = r"C:\IA_SOCIAL\usine-video-kit\config\config.json"
 RACINE = pathlib.Path(CONFIG_USINE).parent.parent
-VERSION = "agent-6"
+VERSION = "agent-6.1"
 TUNNEL = r"C:\IA_SOCIAL\Tunnel_Instagram.ps1"
 ENV_USINE = dict(os.environ)
 ENV_USINE["PYTHONPATH"] = str(RACINE) + os.pathsep + ENV_USINE.get("PYTHONPATH", "")
@@ -103,7 +103,7 @@ def statut():
     except Exception:
         pass
     taches = {}
-    for tn in ["UsineVideoLocale", "UsineAgentDistant", "UsineAgentGlobal", "UsineTunnelInstagram"]:
+    for tn in ["UsineVideoLocale", "UsineAgentDistant", "UsineAgentGlobal", "UsineAgentVeille", "UsineTunnelInstagram"]:
         try:
             r = subprocess.run(["schtasks", "/Query", "/TN", tn, "/FO", "LIST"], capture_output=True, timeout=30)
             txt = _dec(r.stdout)
@@ -183,6 +183,18 @@ def executer(cmd):
                 except Exception:
                     pass
             return True, json.dumps(sortie, ensure_ascii=False)
+        if nom == "capture":
+            dossier = BASE / "ecrans"
+            dossier.mkdir(parents=True, exist_ok=True)
+            fichier = dossier / (time.strftime("%Y%m%d-%H%M%S") + ".png")
+            ps = ("Add-Type -AssemblyName System.Windows.Forms,System.Drawing; "
+                  "$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; "
+                  "$bmp=New-Object System.Drawing.Bitmap $b.Width,$b.Height; "
+                  "$g=[System.Drawing.Graphics]::FromImage($bmp); "
+                  "$g.CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); "
+                  "$bmp.Save('" + str(fichier).replace("'", "''") + "',[System.Drawing.Imaging.ImageFormat]::Png)")
+            r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, timeout=60)
+            return r.returncode == 0, str(fichier) if r.returncode == 0 else _dec(r.stderr)
         if nom == "ping":
             import priorite
             return True, VERSION + " pong ; gpu=%s%% ; usine=%s ; jeu=%s" % (priorite.gpu_charge(), priorite.etat_usine(), priorite.jeu_actif())

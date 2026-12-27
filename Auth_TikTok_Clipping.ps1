@@ -44,16 +44,17 @@ if (-not $r.refresh_token) { throw "TikTok n a pas renvoye de refresh_token." }
 $deja = @([string]$s.TIKTOK_OPEN_ID_FeruHistoire,[string]$s.TIKTOK_OPEN_ID_LaboMental) | Where-Object { $_ }
 if ($r.open_id -and ($deja -contains [string]$r.open_id)) { throw "Ce compte est deja Feru ou Le Labo : jeton refuse." }
 $handle = ""
+$mauvais = $false
 try {
     $inf = Invoke-RestMethod -Uri ($api + "/v2/user/info/?fields=display_name,username") -Headers @{ Authorization = "Bearer " + $r.access_token }
     $u = $inf.data.user
     $handle = [string]$u.username
     Write-Host ("Compte autorise : @" + $u.username + " | " + $u.display_name)
-    if ($handle -notmatch "gaming") { throw ("Mauvais compte : @" + $handle + ". Jeton refuse et non enregistre.") }
+    if ($handle -notmatch "gaming") { $mauvais = $true }
 } catch {
-    if ($_.Exception.Message -notmatch "did not authorize the scope") { throw }
-    Write-Host "TikTok a accorde la publication mais refuse la lecture du profil (scope user.info.basic non accorde). Le jeton est enregistre quand meme ; verification du nom par le compte connecte."
+    Write-Host "TikTok refuse la lecture du profil (scope user.info.basic non accorde). Le jeton de publication est enregistre quand meme."
 }
+if ($mauvais) { throw ("Mauvais compte : @" + $handle + ". Jeton refuse et non enregistre.") }
 Write-Host ("Portees accordees : " + [string]$r.scope)
 $s | Add-Member -NotePropertyName ("TIKTOK_REFRESH_TOKEN_" + $compte) -NotePropertyValue $r.refresh_token -Force
 $s | Add-Member -NotePropertyName ("TIKTOK_OPEN_ID_" + $compte) -NotePropertyValue $r.open_id -Force

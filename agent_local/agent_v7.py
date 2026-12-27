@@ -19,7 +19,7 @@ JOBS = BASE / "jobs"
 PY = r"C:\IA_SOCIAL\venv-usine\Scripts\python.exe"
 CONFIG_USINE = r"C:\IA_SOCIAL\usine-video-kit\config\config.json"
 RACINE = pathlib.Path(CONFIG_USINE).parent.parent
-VERSION = "agent-7.2"
+VERSION = "agent-7.3"
 TUNNEL = r"C:\IA_SOCIAL\Tunnel_Instagram.ps1"
 CUTOFF_ORDRES = "2026-12-27-1642"
 ENV_USINE = dict(os.environ)
@@ -45,7 +45,10 @@ def charge():
 
 def api(methode, chemin, corps=None):
     c = charge()
-    url = "https://api.github.com/repos/%s/%s/contents/%s" % (c["owner"], c["repo"], chemin)
+    if chemin.startswith("git/"):
+        url = "https://api.github.com/repos/%s/%s/%s" % (c["owner"], c["repo"], chemin)
+    else:
+        url = "https://api.github.com/repos/%s/%s/contents/%s" % (c["owner"], c["repo"], chemin)
     data = json.dumps(corps).encode("utf-8") if corps is not None else None
     cmd = ["curl.exe", "-sS", "-L", "--max-time", "45", "-X", methode,
            "-H", "Authorization: Bearer " + c["token"],
@@ -75,8 +78,16 @@ def api(methode, chemin, corps=None):
 
 def lister(chemin):
     try:
-        rep = api("GET", chemin)
-        return [e for e in rep if e.get("type") == "file"] if isinstance(rep, list) else []
+        rep = api("GET", "git/trees/main?recursive=1")
+        arbre = rep.get("tree", []) if isinstance(rep, dict) else []
+        prefixe = chemin.strip("/") + "/"
+        out = []
+        for e in arbre:
+            if e.get("type") == "blob" and e.get("path", "").startswith(prefixe):
+                nom = e["path"][len(prefixe):]
+                if "/" not in nom:
+                    out.append({"name": nom, "type": "file"})
+        return out
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return []

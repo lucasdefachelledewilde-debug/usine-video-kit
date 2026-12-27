@@ -19,7 +19,7 @@ JOBS = BASE / "jobs"
 PY = r"C:\IA_SOCIAL\venv-usine\Scripts\python.exe"
 CONFIG_USINE = r"C:\IA_SOCIAL\usine-video-kit\config\config.json"
 RACINE = pathlib.Path(CONFIG_USINE).parent.parent
-VERSION = "agent-7.1"
+VERSION = "agent-7.2"
 TUNNEL = r"C:\IA_SOCIAL\Tunnel_Instagram.ps1"
 CUTOFF_ORDRES = "2026-12-27-1642"
 ENV_USINE = dict(os.environ)
@@ -46,15 +46,30 @@ def charge():
 def api(methode, chemin, corps=None):
     c = charge()
     url = "https://api.github.com/repos/%s/%s/contents/%s" % (c["owner"], c["repo"], chemin)
-    data = json.dumps(corps).encode() if corps is not None else None
-    req = urllib.request.Request(url, data=data, method=methode)
-    req.add_header("Authorization", "Bearer " + c["token"])
-    req.add_header("Accept", "application/vnd.github+json")
-    req.add_header("User-Agent", "usine-agent")
-    if data:
-        req.add_header("Content-Type", "application/json")
-    with urllib.request.urlopen(req, timeout=45, context=ssl._create_unverified_context()) as r:
-        corps_rep = r.read().decode()
+    data = json.dumps(corps).encode("utf-8") if corps is not None else None
+    cmd = ["curl.exe", "-sS", "-L", "--max-time", "45", "-X", methode,
+           "-H", "Authorization: Bearer " + c["token"],
+           "-H", "Accept: application/vnd.github+json",
+           "-H", "User-Agent: usine-agent",
+           "-w", "\n%{http_code}"]
+    if data is not None:
+        cmd += ["-H", "Content-Type: application/json", "--data-binary", "@-"]
+    cmd.append(url)
+    p = subprocess.run(cmd, input=data, capture_output=True, timeout=60)
+    sortie = p.stdout.decode("utf-8", "replace").rstrip("\r\n")
+    code = 0
+    corps_rep = sortie
+    if "\n" in sortie:
+        corps_rep, _sep, sc = sortie.rpartition("\n")
+        try:
+            code = int(sc.strip())
+        except Exception:
+            code = 0
+            corps_rep = sortie
+    if code == 0:
+        raise RuntimeError("curl rc=%s %s" % (p.returncode, p.stderr.decode("utf-8", "replace")[:300]))
+    if code >= 400:
+        raise urllib.error.HTTPError(url, code, "HTTP %s" % code, {}, None)
     return json.loads(corps_rep) if corps_rep.strip() else {}
 
 

@@ -40,12 +40,23 @@ if (-not $code) { if ($motif) { throw $motif } else { throw "Delai depasse : auc
 $body = @{ client_key = $ck; client_secret = $cs; code = $code; grant_type = "authorization_code"; redirect_uri = $redirect; code_verifier = $verif }
 $r = Invoke-RestMethod -Method Post -Uri ($api + "/v2/oauth/token/") -Body $body -ContentType "application/x-www-form-urlencoded"
 if (-not $r.access_token) { throw ("Refus TikTok : " + ($r | ConvertTo-Json -Compress)) }
-$inf = Invoke-RestMethod -Uri ($api + "/v2/user/info/?fields=display_name,username") -Headers @{ Authorization = "Bearer " + $r.access_token }
-$u = $inf.data.user
-Write-Host ("Compte autorise : @" + $u.username + " | " + $u.display_name + " | portees : " + $r.scope)
-if ([string]$u.username -notmatch "gaming") { throw ("Mauvais compte : @" + $u.username + ". Jeton refuse et non enregistre. Recommence avec le compte de clipping.") }
+if (-not $r.refresh_token) { throw "TikTok n a pas renvoye de refresh_token." }
+$deja = @([string]$s.TIKTOK_OPEN_ID_FeruHistoire,[string]$s.TIKTOK_OPEN_ID_LaboMental) | Where-Object { $_ }
+if ($r.open_id -and ($deja -contains [string]$r.open_id)) { throw "Ce compte est deja Feru ou Le Labo : jeton refuse." }
+$handle = ""
+try {
+    $inf = Invoke-RestMethod -Uri ($api + "/v2/user/info/?fields=display_name,username") -Headers @{ Authorization = "Bearer " + $r.access_token }
+    $u = $inf.data.user
+    $handle = [string]$u.username
+    Write-Host ("Compte autorise : @" + $u.username + " | " + $u.display_name)
+    if ($handle -notmatch "gaming") { throw ("Mauvais compte : @" + $handle + ". Jeton refuse et non enregistre.") }
+} catch {
+    if ($_.Exception.Message -notmatch "did not authorize the scope") { throw }
+    Write-Host "TikTok a accorde la publication mais refuse la lecture du profil (scope user.info.basic non accorde). Le jeton est enregistre quand meme ; verification du nom par le compte connecte."
+}
+Write-Host ("Portees accordees : " + [string]$r.scope)
 $s | Add-Member -NotePropertyName ("TIKTOK_REFRESH_TOKEN_" + $compte) -NotePropertyValue $r.refresh_token -Force
 $s | Add-Member -NotePropertyName ("TIKTOK_OPEN_ID_" + $compte) -NotePropertyValue $r.open_id -Force
-$s | Add-Member -NotePropertyName ("TIKTOK_HANDLE_" + $compte) -NotePropertyValue ([string]$u.username) -Force
+if ($handle) { $s | Add-Member -NotePropertyName ("TIKTOK_HANDLE_" + $compte) -NotePropertyValue $handle -Force }
 [IO.File]::WriteAllText($f, ($s | ConvertTo-Json -Depth 8), $utf8)
 Write-Host "OK : jeton TikTok du compte de clipping enregistre. Aucun jeton de Feru ni du Labo n a ete modifie."

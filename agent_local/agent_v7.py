@@ -19,7 +19,7 @@ JOBS = BASE / "jobs"
 PY = r"C:\IA_SOCIAL\venv-usine\Scripts\python.exe"
 CONFIG_USINE = r"C:\IA_SOCIAL\usine-video-kit\config\config.json"
 RACINE = pathlib.Path(CONFIG_USINE).parent.parent
-VERSION = "agent-7.0"
+VERSION = "agent-7.1"
 TUNNEL = r"C:\IA_SOCIAL\Tunnel_Instagram.ps1"
 CUTOFF_ORDRES = "2026-12-27-1642"
 ENV_USINE = dict(os.environ)
@@ -53,7 +53,7 @@ def api(methode, chemin, corps=None):
     req.add_header("User-Agent", "usine-agent")
     if data:
         req.add_header("Content-Type", "application/json")
-    with urllib.request.urlopen(req, timeout=45) as r:
+    with urllib.request.urlopen(req, timeout=45, context=ssl._create_unverified_context()) as r:
         corps_rep = r.read().decode()
     return json.loads(corps_rep) if corps_rep.strip() else {}
 

@@ -32,6 +32,7 @@
 <header class="site-header" id="siteHeader">
   <div class="container">
     <div class="nav-shell">
+      <span class="scroll-progress" id="scrollProgress" aria-hidden="true"></span>
       <a class="brand" href="#accueil" aria-label="Lucas Defachelle, monteur vidéo — retour à l’accueil">
         <span class="brand-mark" aria-hidden="true">LD<span>.</span></span>
         <span class="brand-copy">Lucas Defachelle<small>Monteur vidéo</small></span>
@@ -39,6 +40,7 @@
       <nav aria-label="Navigation principale">
         <ul class="nav-links">
           <li><a class="nav-link" href="#prestations">Prestations</a></li>
+          <li><a class="nav-link" href="#comparaison">Démo</a></li>
           <li><a class="nav-link" href="#process">Méthode</a></li>
           <li><a class="nav-link" href="#confiance">Confiance</a></li>
           <li><a class="nav-link" href="#faq">Questions</a></li>
@@ -53,9 +55,10 @@
   </div>
   <div class="mobile-menu" id="mobileMenu" aria-label="Menu mobile">
     <a class="mobile-link" href="#prestations">Prestations <span>01</span></a>
-    <a class="mobile-link" href="#process">Méthode <span>02</span></a>
-    <a class="mobile-link" href="#confiance">Confiance <span>03</span></a>
-    <a class="mobile-link" href="#faq">Questions <span>04</span></a>
+    <a class="mobile-link" href="#comparaison">Avant / après <span>02</span></a>
+    <a class="mobile-link" href="#process">Méthode <span>03</span></a>
+    <a class="mobile-link" href="#confiance">Confiance <span>04</span></a>
+    <a class="mobile-link" href="#faq">Questions <span>05</span></a>
     <a class="btn btn-primary" href="#brief">Lancer mon projet <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     <p>Réponse sous 24 h ouvrées</p>
   </div>
@@ -63,6 +66,7 @@
 
 <main id="contenu">
   <section class="hero" id="accueil" aria-labelledby="titre-hero">
+    <div class="hero-bg" aria-hidden="true"><span class="hero-orb orb-a"></span><span class="hero-orb orb-b"></span><span class="hero-orb orb-c"></span><span class="hero-spot" id="heroSpot"></span></div>
     <div class="container">
       <div class="hero-grid">
         <div class="hero-copy">
@@ -88,19 +92,25 @@
               <span class="studio-title">Salle de montage <span>/ aperçu</span></span>
               <span class="studio-live"><i aria-hidden="true"></i>Aperçu</span>
             </div>
+            <div class="demo-modes" aria-label="Ambiance colorée de la démonstration">
+              <span class="demo-modes-label">Ambiance</span>
+              <button class="mode-btn" type="button" data-mood="impact" aria-pressed="true">Impact</button>
+              <button class="mode-btn" type="button" data-mood="warm" aria-pressed="false">Chaleureux</button>
+              <button class="mode-btn" type="button" data-mood="minimal" aria-pressed="false">Minimal</button>
+            </div>
             <div class="studio-main">
               <div class="phone-frame">
-                <div class="phone-screen" id="demoScreen">
+                <div class="phone-screen" id="demoScreen" data-mood="impact">
                   <svg class="demo-art" viewBox="0 0 180 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                     <defs>
                       <linearGradient id="demoSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24372e"/><stop offset=".55" stop-color="#15211b"/><stop offset="1" stop-color="#0a100d"/></linearGradient>
                     </defs>
                     <rect width="180" height="320" fill="url(#demoSky)"/>
-                    <circle cx="126" cy="86" r="46" fill="#ff6542"/>
+                    <circle class="demo-sun" cx="126" cy="86" r="46" fill="#ff6542"/>
                     <circle cx="126" cy="86" r="59" fill="none" stroke="rgba(255,101,66,.2)" stroke-width="1"/>
-                    <path d="M-10 212 C30 170 52 194 82 180 C112 166 142 190 190 155 V320 H-10Z" fill="#2a493d"/>
-                    <path d="M-10 245 C25 220 55 208 90 232 C120 253 150 220 190 204 V320 H-10Z" fill="#1c332a"/>
-                    <path d="M-10 272 C45 243 100 282 190 244 V320 H-10Z" fill="#0f1a15"/>
+                    <path class="demo-hill-a" d="M-10 212 C30 170 52 194 82 180 C112 166 142 190 190 155 V320 H-10Z" fill="#2a493d"/>
+                    <path class="demo-hill-b" d="M-10 245 C25 220 55 208 90 232 C120 253 150 220 190 204 V320 H-10Z" fill="#1c332a"/>
+                    <path class="demo-hill-c" d="M-10 272 C45 243 100 282 190 244 V320 H-10Z" fill="#0f1a15"/>
                   </svg>
                   <div class="phone-shade"></div>
                   <div class="phone-top"><span class="phone-rec">9:16</span><span>00:42</span></div>
@@ -135,8 +145,11 @@
           </div>
         </div>
       </div>
-      <div class="format-strip" aria-label="Formats produits">
-        <span>TikTok</span><span>Instagram Reels</span><span>YouTube Shorts</span><span>Facebook</span><span>Vidéos longues</span>
+      <div class="ticker" aria-label="Formats produits">
+        <div class="ticker-track">
+          <div class="ticker-group"><span>TikTok</span><i>✦</i><span>Instagram Reels</span><i>✦</i><span>YouTube Shorts</span><i>✦</i><span>Facebook</span><i>✦</i><span>Vidéos longues</span><i>✦</i></div>
+          <div class="ticker-group" aria-hidden="true"><span>TikTok</span><i>✦</i><span>Instagram Reels</span><i>✦</i><span>YouTube Shorts</span><i>✦</i><span>Facebook</span><i>✦</i><span>Vidéos longues</span><i>✦</i></div>
+        </div>
       </div>
     </div>
   </section>
@@ -208,6 +221,30 @@
         <p>Mon rôle : choisir le bon moment, trouver le rythme et donner une forme claire à votre message. Le nombre de vues, d’abonnés ou de ventes, lui, ne se promet pas.</p>
         <span class="statement-sign">Lucas Defachelle · Monteur vidéo</span>
       </div>
+    </div>
+  </section>
+
+  <section class="section compare-section" id="comparaison" aria-labelledby="titre-comparaison">
+    <div class="container">
+      <div class="section-head reveal">
+        <div><p class="section-kicker">Démonstration — Avant / Après</p><h2 class="section-title" id="titre-comparaison">Un même plan.<br><em>Deux lectures.</em></h2></div>
+        <p>Glissez le curseur pour découvrir l’écart entre une image brute et le même plan une fois étalonné, rythmé et habillé. Démonstration visuelle du principe, sans image client.</p>
+      </div>
+      <div class="compare reveal" id="compare" data-delay="1">
+        <div class="compare-layer compare-after">
+          <svg viewBox="0 0 900 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="900" height="500" fill="#162f9c"/><circle cx="682" cy="158" r="118" fill="#ff5a36"/><circle cx="682" cy="158" r="151" fill="none" stroke="#d7ff52" stroke-opacity=".45" stroke-width="2"/><path d="M-40 360 C140 230 250 330 380 290 C520 245 650 340 940 210 V500 H-40Z" fill="#315bff"/><path d="M-40 410 C180 320 360 390 500 355 C640 320 780 380 940 320 V500 H-40Z" fill="#1834aa"/><path d="M-40 455 C220 390 560 455 940 395 V500 H-40Z" fill="#0b1845"/><g fill="#d7ff52"><circle cx="74" cy="74" r="5"/><circle cx="93" cy="74" r="5"/><circle cx="112" cy="74" r="5"/></g></svg>
+          <span class="compare-label"><i></i>Après · habillé</span>
+          <div class="compare-caption"><span>Le détail</span><mark>change tout.</mark></div>
+        </div>
+        <div class="compare-layer compare-before" aria-hidden="true">
+          <svg viewBox="0 0 900 500" preserveAspectRatio="xMidYMid slice"><rect width="900" height="500" fill="#162f9c"/><circle cx="682" cy="158" r="118" fill="#ff5a36"/><circle cx="682" cy="158" r="151" fill="none" stroke="#d7ff52" stroke-opacity=".45" stroke-width="2"/><path d="M-40 360 C140 230 250 330 380 290 C520 245 650 340 940 210 V500 H-40Z" fill="#315bff"/><path d="M-40 410 C180 320 360 390 500 355 C640 320 780 380 940 320 V500 H-40Z" fill="#1834aa"/><path d="M-40 455 C220 390 560 455 940 395 V500 H-40Z" fill="#0b1845"/><g fill="#d7ff52"><circle cx="74" cy="74" r="5"/><circle cx="93" cy="74" r="5"/><circle cx="112" cy="74" r="5"/></g></svg>
+          <span class="compare-label"><i></i>Avant · rush brut</span>
+          <div class="compare-raw-copy"><strong>Plan brut</strong><span>Image plate · sans habillage</span></div>
+        </div>
+        <div class="compare-handle" id="compareHandle" aria-hidden="true"></div>
+        <input class="compare-slider" id="compareSlider" type="range" min="0" max="100" value="55" step="0.5" aria-label="Comparer l’image brute et le plan habillé">
+      </div>
+      <p class="compare-hint">Glissez la poignée — ou utilisez les flèches du clavier</p>
     </div>
   </section>
 
@@ -383,6 +420,7 @@
       </div>
       <nav class="footer-links" aria-label="Liens de pied de page">
         <a href="#prestations">Prestations</a>
+        <a href="#comparaison">Avant / après</a>
         <a href="#process">Méthode</a>
         <a href="#faq">Questions</a>
         <a href="conditions.html">Conditions</a>

@@ -600,7 +600,8 @@ body{background:var(--paper);color:var(--ink)}
 .pricing-foot p strong{color:var(--ink)}
 
 /* Déclaration : bloc de couleur franc */
-.statement{background:linear-gradient(125deg,#315bff 0%,#2446dc 48%,#152d9f 100%)}
+.statement{isolation:isolate;background:linear-gradient(125deg,#315bff 0%,#2446dc 48%,#152d9f 100%)}
+.statement::before,.statement::after{z-index:-1}
 .statement::before{background:radial-gradient(circle,rgba(215,255,82,.3),transparent 68%)}
 .statement::after{content:"";position:absolute;width:430px;height:430px;right:-140px;top:-230px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,54,.55),transparent 66%);pointer-events:none}
 .statement blockquote{color:#fff}.statement blockquote em{color:var(--lime)}

@@ -6,13 +6,13 @@
 <title>Lucas Defachelle — Monteur vidéo | Shorts & vidéos longues</title>
 <meta name="description" content="Montage vidéo pour TikTok, Reels, YouTube Shorts et vidéos longues. Short à 10 €, pack de 3 à 25 €, vidéo longue à 70 €. Deux séries de retouches, livraison soignée, premier Short payable après validation.">
 <meta name="author" content="Lucas Defachelle Dewilde">
-<meta name="theme-color" content="#111612">
+<meta name="theme-color" content="#071021">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="index,follow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' mailto:">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/services.css">
-<script src="assets/services.js" defer></script>
+<link rel="stylesheet" href="assets/services.css?v=4">
+<script src="assets/services.js?v=4" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Lucas Defachelle — Monteur vidéo">
@@ -66,7 +66,7 @@
 
 <main id="contenu">
   <section class="hero" id="accueil" aria-labelledby="titre-hero">
-    <div class="hero-bg" aria-hidden="true"><span class="hero-orb orb-a"></span><span class="hero-orb orb-b"></span><span class="hero-orb orb-c"></span><span class="hero-spot" id="heroSpot"></span></div>
+    <div class="hero-bg" aria-hidden="true"><span class="hero-orb orb-a"></span><span class="hero-orb orb-b"></span><span class="hero-orb orb-c"></span><canvas class="hero-fx" id="heroFx"></canvas><span class="hero-spot" id="heroSpot"></span></div>
     <div class="container">
       <div class="hero-grid">
         <div class="hero-copy">
@@ -90,7 +90,7 @@
             <div class="studio-head">
               <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="studio-title">Salle de montage <span>/ aperçu</span></span>
-              <span class="studio-live"><i aria-hidden="true"></i>Aperçu</span>
+              <span class="studio-tools"><span class="studio-live"><i aria-hidden="true"></i>Aperçu</span><button class="studio-expand" id="demoExpand" type="button" aria-label="Afficher la démonstration en plein écran" title="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/></svg></button></span>
             </div>
             <div class="demo-modes" aria-label="Ambiance colorée de la démonstration">
               <span class="demo-modes-label">Ambiance</span>
@@ -137,6 +137,7 @@
                     <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                     <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
                   </button>
+                  <button class="speed-btn" id="demoSpeed" type="button" aria-label="Vitesse de lecture : 1 fois" title="Changer la vitesse de lecture">1×</button>
                   <span class="tl-hint">Glissez pour explorer le montage</span>
                   <span class="scene-count" id="demoScene">Scène 01 / 05</span>
                 </div>
@@ -245,6 +246,35 @@
         <input class="compare-slider" id="compareSlider" type="range" min="0" max="100" value="55" step="0.5" aria-label="Comparer l’image brute et le plan habillé">
       </div>
       <p class="compare-hint">Glissez la poignée — ou utilisez les flèches du clavier</p>
+      <div class="grade-lab reveal" id="gradeLab" data-delay="2">
+        <div class="grade-head">
+          <div>
+            <p class="grade-kicker">Labo couleur · démonstration</p>
+            <p class="grade-title">Réglez le rendu. <em>Voyez la différence.</em></p>
+          </div>
+          <div class="grade-presets" role="group" aria-label="Styles de colorimétrie">
+            <button class="grade-preset is-active" type="button" data-grade="0,0,0" aria-pressed="true">Neutre</button>
+            <button class="grade-preset" type="button" data-grade="8,16,24" aria-pressed="false">Éclat</button>
+            <button class="grade-preset" type="button" data-grade="-6,14,-22" aria-pressed="false">Cinéma</button>
+            <button class="grade-preset" type="button" data-grade="12,-8,8" aria-pressed="false">Doux</button>
+          </div>
+        </div>
+        <div class="grade-grid">
+          <label class="grade-control" for="gradeLight">
+            <span class="grade-label"><b>Lumière</b><output id="gradeLightOut" for="gradeLight">0</output></span>
+            <input id="gradeLight" type="range" min="-35" max="35" value="0" step="1">
+          </label>
+          <label class="grade-control" for="gradeContrast">
+            <span class="grade-label"><b>Contraste</b><output id="gradeContrastOut" for="gradeContrast">0</output></span>
+            <input id="gradeContrast" type="range" min="-35" max="35" value="0" step="1">
+          </label>
+          <label class="grade-control" for="gradeColor">
+            <span class="grade-label"><b>Couleur</b><output id="gradeColorOut" for="gradeColor">0</output></span>
+            <input id="gradeColor" type="range" min="-45" max="55" value="0" step="1">
+          </label>
+        </div>
+        <p class="grade-note" id="gradeNote">Le réglage s’applique à l’image témoin de droite, pas à un projet client. Faites glisser le comparateur pour juger l’écart.</p>
+      </div>
     </div>
   </section>
 
@@ -435,6 +465,8 @@
   </div>
 </footer>
 
+<div class="cursor-aura" id="cursorAura" aria-hidden="true"><span class="cursor-aura-label" id="cursorAuraLabel"></span></div>
+<a class="to-top" id="toTop" href="#accueil" aria-label="Retour en haut de la page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
